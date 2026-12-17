@@ -1,0 +1,391 @@
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#bce8ff">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Michigotchi">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23bfe6ff'/><text x='50%25' y='55%25' font-size='64' text-anchor='middle' dominant-baseline='middle'>🐾</text></svg>">
+  <title>Michigotchi</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+    html,body{overscroll-behavior-y:contain}
+    body{background:linear-gradient(135deg,#bce8ff,#d6ecff 55%,#dfc4f8);display:flex;justify-content:center;align-items:center;min-height:100dvh;overflow-x:hidden;padding:max(42px,calc(env(safe-area-inset-top) + 34px)) max(10px,env(safe-area-inset-right)) max(16px,calc(env(safe-area-inset-bottom) + 10px)) max(10px,env(safe-area-inset-left));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+    input{-webkit-user-select:text;user-select:text}
+    .tamagotchi{position:relative;width:min(404px,95vw);padding:30px clamp(14px,4.5vw,24px) 28px;text-align:center;background:#bfe6ff;background-image:radial-gradient(circle at 30% 20%,rgba(255,255,255,.65),transparent 45%),radial-gradient(rgba(255,255,255,.85) 20%,transparent 21%),radial-gradient(rgba(255,255,255,.85) 20%,transparent 21%);background-size:100% 100%,38px 38px,38px 38px;background-position:0 0,0 0,19px 19px;border-radius:50% 50% 46% 46%/26% 26% 22% 22%;border:5px solid #99d6ff;box-shadow:0 20px 40px rgba(0,0,0,.15),inset 0 -12px 22px rgba(41,128,185,.22),inset 0 9px 16px rgba(255,255,255,.85)}
+    .tamagotchi::before,.tamagotchi::after{content:'';position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
+    .tamagotchi::before{top:-29px;width:38px;height:38px;border-radius:50%;border:6px solid #bdc3c7;box-shadow:0 3px 6px rgba(0,0,0,.12)}
+    .tamagotchi::after{top:-12px;width:28px;height:14px;background:#99d6ff;border-radius:9px 9px 0 0}
+    .cabecera,.badge-nivel,.item-info,.estadisticas{display:flex;flex-direction:column}
+    .cabecera{align-items:center;gap:5px;margin-bottom:10px}
+    h1{font-size:clamp(1.12rem,4.8vw,1.28rem);font-weight:800;letter-spacing:1px;color:#1b4f72;text-transform:uppercase;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+    .badges-estado,.contador-monedas,.botones-extra{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+    .badge-nivel,.contador-monedas,#btn-sonido{background:rgba(255,255,255,.92);border:2px solid #85c1e9;box-shadow:0 2px 0 #7fb3d5;font-weight:800}
+    .badge-nivel{align-items:center;gap:3px;border-color:#bb8fce;border-radius:13px;padding:3px 10px 4px;font-size:.74rem;color:#5b2c6f;box-shadow:0 2px 0 #a569bd}
+    .xp-barra-fondo{width:100%;height:4px;background:#ebdef0;border-radius:4px;overflow:hidden}
+    .xp-barra-relleno{height:100%;width:0;background:linear-gradient(90deg,#a569bd,#8e44ad);border-radius:4px;transition:width .3s}
+    .contador-monedas{gap:4px;border-color:#f4d03f;border-radius:999px;padding:4px 10px;font-size:.78rem;color:#7d6608;box-shadow:0 2px 0 #d4ac0d}
+    #btn-sonido{min-height:0;padding:4px 9px;border-radius:999px;font-size:.78rem;line-height:1.1}
+    .marco-pantalla{background:#f9e79f;border:3px solid #f4d03f;border-radius:26px;padding:9px;width:100%;max-width:288px;margin:0 auto 12px;box-shadow:0 4px 0 #d4ac0d}
+    .pantalla{position:relative;overflow:hidden;background:#dff9fb;border:3px solid #95afc0;border-radius:17px;height:clamp(166px,25dvh,192px);display:flex;justify-content:center;align-items:center;box-shadow:inset 0 4px 10px rgba(0,0,0,.12);touch-action:none;transition:background-color .3s}
+    .pantalla.scroll-ok{touch-action:auto}
+    .pantalla.fondo-noche{background:#1b263b;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#ffeaa7 1.2px,transparent 1.2px);background-size:36px 36px,52px 52px;background-position:6px 8px,22px 24px;border-color:#415a77}
+    .pantalla.fondo-noche .hud-juego{color:#f8f9fa}
+    .pantalla.durmiendo::after{content:'';position:absolute;inset:0;background:rgba(13,21,38,.68);z-index:3;pointer-events:none}
+    #mascota{position:relative;display:inline-flex;justify-content:center;align-items:center;font-size:clamp(4.6rem,16vw,5.2rem);line-height:1;cursor:pointer;z-index:2;transition:transform .2s;touch-action:manipulation}
+    #mascota.durmiendo-gato{transform:rotate(-10deg) translateY(4px) scale(.96);cursor:default}
+    #accesorio-gato{position:absolute;pointer-events:none;line-height:1}
+    .pet-gato .acc-corona{top:-.34em;left:.04em;font-size:.44em;transform:rotate(-14deg)}
+    .pet-gato .acc-lentes{top:.13em;left:-.02em;font-size:.42em;transform:rotate(-6deg)}
+    .pet-gato .acc-monio{top:.35em;left:.11em;font-size:.38em}
+    .pet-cara .acc-corona,.pet-cara .acc-lentes,.pet-cara .acc-monio{left:50%;transform:translateX(-50%)}
+    .pet-cara .acc-corona{top:-.42em;font-size:.45em}
+    .pet-cara .acc-lentes{top:.15em;font-size:.48em}
+    .pet-cara .acc-monio{top:.56em;font-size:.4em}
+    .suciedad-contenedor{position:absolute;left:14px;bottom:10px;width:48px;height:48px;pointer-events:none;z-index:2;display:none}
+    .suciedad-contenedor.visible,.mosca-volando.activa,.ppt-vs.activo,.ppt-rival.activo,.suelo-salto.activo{display:block}
+    .caquita-piso{position:absolute;bottom:0;left:8px;font-size:1.5rem;line-height:1}
+    .mosca-volando{position:absolute;font-size:.92rem;line-height:1;display:none}
+    .mosca-1{top:4px;left:2px;animation:z1 1.4s ease-in-out infinite alternate}
+    .mosca-2{top:10px;right:2px;animation:z2 1.1s ease-in-out infinite alternate}
+    @keyframes z1{50%{transform:translate(12px,-6px) rotate(12deg)}to{transform:translate(22px,3px) rotate(-8deg)}}
+    @keyframes z2{50%{transform:translate(-14px,-7px) rotate(-14deg)}to{transform:translate(-22px,2px) rotate(8deg)}}
+    #mascota.en-menu,#mascota.en-atrapar,#mascota.en-saltar,#mascota.en-memoria,#mascota.en-ppt,#mascota.en-volar{position:absolute;cursor:default;transition:none}
+    #mascota.en-menu{top:4px;font-size:1.75rem}
+    #mascota.en-atrapar{bottom:6px;font-size:2.5rem}
+    #mascota.en-saltar{left:22px;bottom:8px;font-size:2.35rem}
+    #mascota.en-memoria{top:28px;font-size:2.3rem;transition:transform .15s}
+    #mascota.en-ppt{top:32px;left:14%;font-size:clamp(1.95rem,7vw,2.3rem);transition:transform .15s}
+    #mascota.en-volar{left:24px;top:48px;font-size:2.05rem}
+    .suelo-salto{position:absolute;inset:auto 0 0;height:9px;background:#82ccdd;border-top:2px solid #60a3bc;display:none;z-index:1}
+    .suelo-salto.agua{background:#54a0ff;border-top-color:#2e86de;height:8px}
+    .menu-juegos{position:absolute;inset:auto 6px 6px;display:none;flex-direction:column;align-items:center;gap:3px;z-index:4}
+    .menu-juegos.activo,.panel-tienda.activo,.panel-nombrar.activo,.hud-juego.activo{display:flex}
+    .menu-titulo{font-size:.68rem;font-weight:800;color:#1b4f72;background:rgba(255,255,255,.88);padding:1px 8px;border-radius:7px}
+    .menu-opciones,.pads-memoria,.grid-raton,.ppt-opciones{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%}
+    .pads-memoria.activo,.grid-raton.activo,.ppt-opciones.activo{display:grid}
+    .btn-opcion-juego,.btn-ppt{background:#fff;border:1.5px solid #85c1e9;border-radius:9px;padding:4px 2px;min-height:42px;font-size:.65rem;font-weight:800;color:#1b4f72;box-shadow:0 2px 0 #7fb3d5}
+    .btn-opcion-juego{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+    .btn-opcion-juego span:first-child{font-size:1.05rem;line-height:1}
+    .panel-tienda,.panel-nombrar{position:absolute;inset:0;background:rgba(244,251,255,.97);display:none;flex-direction:column;padding:8px;z-index:5}
+    .panel-nombrar{justify-content:center;align-items:center;gap:7px;padding:10px;z-index:6}
+    .tienda-cabecera{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;font-weight:800;color:#1b4f72;padding-bottom:4px;border-bottom:1px solid #aed6f1;margin-bottom:5px;flex-shrink:0}
+    .tienda-lista{display:flex;flex-direction:column;gap:5px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-right:2px;flex:1}
+    .tienda-lista::-webkit-scrollbar{width:4px}
+    .tienda-lista::-webkit-scrollbar-thumb{background:#85c1e9;border-radius:4px}
+    .tienda-item,.guardado-bloque{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1.5px solid #aed6f1;border-radius:8px;padding:6px 7px;text-align:left;gap:5px}
+    .guardado-bloque{flex-direction:column;align-items:stretch}
+    .guardado-fila,.item-acciones,.nombrar-botones{display:flex;gap:5px;align-items:center;flex-shrink:0}
+    .item-info{flex:1;min-width:0}
+    .item-nombre,.item-desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .item-nombre{font-size:.72rem;font-weight:800;color:#1b4f72}
+    .item-desc{font-size:.6rem;color:#566573}
+    .btn-comprar,.btn-editar-nombre,.btn-guardar-nombre,.btn-omitir-nombre{border:1.5px solid #f4d03f;border-radius:10px;padding:4px 8px;min-height:30px;font-size:.68rem;font-weight:800;white-space:nowrap}
+    .btn-comprar{background:#fff2b2;color:#7d6608;box-shadow:0 2px 0 #d4ac0d}
+    .btn-comprar.equipar,.btn-guardar-nombre{background:#d4efdf;border-color:#82e0aa;color:#1e8449;box-shadow:0 2px 0 #58d68d}
+    .btn-comprar.activo-eq{background:#fadbd8;border-color:#f1948a;color:#922b21;box-shadow:0 2px 0 #ec7063}
+    .btn-editar-nombre{background:#ebf5fb;border-color:#85c1e9;color:#1b4f72;box-shadow:0 2px 0 #7fb3d5;padding:4px 7px;font-size:.66rem}
+    .btn-omitir-nombre{background:#f2f4f4;border-color:#bdc3c7;color:#566573;box-shadow:0 2px 0 #95a5a6}
+    .input-codigo-guardado,.input-nombre-mascota{border:1.5px solid #85c1e9;border-radius:8px;min-height:30px;padding:4px 6px;font-size:.7rem;font-weight:600;color:#1b4f72;background:#f8fcff;outline:none}
+    .input-codigo-guardado{flex:1;min-width:0}
+    .input-nombre-mascota{width:90%;min-height:34px;border-width:2px;font-size:.85rem;font-weight:700;text-align:center;background:#fff}
+    .nombrar-titulo{font-size:.78rem;font-weight:800;color:#1b4f72;line-height:1.2}
+    .hud-juego{position:absolute;inset:6px 10px auto;display:none;justify-content:space-between;align-items:center;font-size:.76rem;font-weight:800;color:#1b4f72;z-index:3;pointer-events:none}
+    .objeto-juego{position:absolute;font-size:1.45rem;line-height:1;pointer-events:none;z-index:2}
+    .pads-memoria,.grid-raton,.ppt-opciones{position:absolute;inset:auto 10px 10px;display:none;gap:8px;z-index:3;width:auto}
+    .grid-raton{top:26px;bottom:8px;gap:7px}
+    .ppt-opciones{inset:auto 8px 9px;gap:6px}
+    .pad-mem,.hoyo-raton{height:50px;border-radius:12px;border:2px solid rgba(0,0,0,.15);display:flex;justify-content:center;align-items:center;font-size:1.4rem;cursor:pointer;touch-action:none;transition:transform .1s,opacity .1s,box-shadow .1s}
+    .pad-mem{opacity:.72;transform:scale(.96)}
+    .pad-mem[data-pad="0"]{background:#ff9999}
+    .pad-mem[data-pad="1"]{background:#82e6d0}
+    .pad-mem[data-pad="2"]{background:#99caff}
+    .pad-mem.iluminado{opacity:1;transform:scale(1.06);box-shadow:0 0 10px rgba(255,255,255,.95);border-color:#fff}
+    .hoyo-raton{height:auto;background:rgba(149,175,192,.28);border-color:#95afc0;font-size:1.5rem}
+    .hoyo-raton:active{transform:scale(.92)}
+    .ppt-vs,.ppt-rival{position:absolute;display:none;z-index:3;pointer-events:none}
+    .ppt-vs{top:44px;left:50%;transform:translateX(-50%);font-size:.78rem;font-weight:800;color:#566573}
+    .ppt-rival{top:32px;right:14%;font-size:clamp(1.95rem,7vw,2.3rem);line-height:1}
+    .btn-ppt{border-width:2px;min-height:38px;font-size:.68rem}
+    .cartel-fin{position:absolute;inset:7px 7px auto;background:rgba(255,255,255,.96);border:2px solid #85c1e9;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.74rem;font-weight:800;color:#1b4f72;z-index:6;padding:5px 7px;pointer-events:none}
+    .cartel-fin.nivel-up{border-color:#a569bd;color:#5b2c6f;background:rgba(250,245,255,.97)}
+    #animo{position:absolute;top:11px;right:14px;font-size:1.5rem;z-index:4;pointer-events:none}
+    .corazon-mimo{position:absolute;font-size:1.45rem;pointer-events:none;z-index:4;animation:flotar .95s ease-out forwards}
+    @keyframes flotar{0%{opacity:1;transform:translateY(0) scale(.8)}to{opacity:0;transform:translateY(-54px) scale(1.25)}}
+    .estadisticas{gap:7px;width:100%;max-width:288px;margin:0 auto 12px;text-align:left}
+    .stat-grupo label{display:flex;justify-content:space-between;font-size:.8rem;font-weight:700;color:#1f618d;margin-bottom:2px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+    .barra-fondo{background:rgba(255,255,255,.92);border:2px solid #85c1e9;border-radius:10px;height:12px;overflow:hidden}
+    .barra-relleno{height:100%;width:100%;border-radius:8px;transition:width .3s}
+    #barra-comida{background:#ff7675}#barra-energia{background:#74b9ff}#barra-alegria{background:#fdcb6e}#barra-higiene{background:#55efc4}
+    .botones{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;width:100%;max-width:288px;margin:0 auto 10px}
+    button{border:2px solid transparent;border-radius:18px;padding:10px 6px;min-height:46px;font-size:.86rem;font-weight:700;color:#2d3436;cursor:pointer;touch-action:manipulation;transition:transform .1s,box-shadow .1s,background-color .2s}
+    button:active{transform:translateY(3px)}
+    #btn-alimentar{background:#ffcccc;border-color:#ff9999;box-shadow:0 3px 0 #e68a8a}
+    #btn-jugar{background:#bdf5e8;border-color:#82e6d0;box-shadow:0 3px 0 #66ccb6}
+    #btn-baniar{background:#d4f8e8;border-color:#7bed9f;box-shadow:0 3px 0 #55efc4}
+    #btn-dormir{background:#cce5ff;border-color:#99caff;box-shadow:0 3px 0 #7ab3ef}
+    #btn-dormir.luz-apagada,#btn-minijuego{background:#fff2b2;border-color:#f7dc6f;box-shadow:0 3px 0 #d4ac0d;color:#5d4037}
+    #btn-dormir.luz-apagada{background:#ffeaa7;border-color:#f4d03f}
+    .botones-extra{gap:7px;width:100%;max-width:292px;margin:0 auto}
+    .botones-extra button{flex:1 1 29%;min-width:0;min-height:40px;padding:7px 4px;font-size:.74rem}
+    .botones-extra button:active{box-shadow:0 0 0 transparent}
+    #btn-tienda{background:#f5cba7;border-color:#eb984e;box-shadow:0 3px 0 #ca6f1e;color:#6e2c00}
+    #btn-mascotas{background:#e8daef;border-color:#bb8fce;box-shadow:0 3px 0 #8e44ad;color:#4a235a}
+    #btn-guardado{background:#d1f2eb;border-color:#76d7c4;box-shadow:0 3px 0 #1abc9c;color:#0e6251}
+    #btn-reiniciar{background:rgba(255,255,255,.88);border-color:#85c1e9;box-shadow:0 3px 0 #7fb3d5;color:#1b4f72}
+    @media(hover:hover){
+      #mascota:hover{transform:scale(1.06)}
+      #mascota.durmiendo-gato:hover{transform:rotate(-10deg) translateY(4px) scale(.96)}
+      #mascota[class*="en-"]:hover{transform:none}
+      .btn-opcion-juego:hover,.btn-ppt:hover{background:#fef9e7;border-color:#f4d03f}
+      .btn-comprar:hover,#btn-minijuego:hover{background:#ffeaa7}
+      .btn-editar-nombre:hover{background:#d6eaf8}
+      #btn-sonido:hover,#btn-reiniciar:hover{background:#fff}
+    }
+    @media(max-width:480px){.tamagotchi{border-radius:42% 42% 40% 40%/14% 14% 13% 13%}input{font-size:16px!important}.input-codigo-guardado{padding:3px 6px}}
+    @media(max-width:340px){.botones-extra button{font-size:.69rem;padding:6px 2px}}
+    @media(max-height:540px) and (orientation:landscape){
+      body{align-items:flex-start;padding-top:max(36px,env(safe-area-inset-top))}
+      .tamagotchi{width:min(600px,95vw);border-radius:34px;padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;align-items:center}
+      .cabecera{grid-column:1/-1;flex-direction:row;justify-content:space-between;margin-bottom:2px}
+      .marco-pantalla{grid-column:1;grid-row:2/5;margin:0 auto;max-width:none}
+      .pantalla{height:210px}
+      .estadisticas,.botones,.botones-extra{grid-column:2;max-width:none;margin:0}
+      button{min-height:40px;padding:7px 5px}
+    }
+  </style>
+</head>
+<body>
+  <main class="tamagotchi">
+    <div class="cabecera">
+      <h1>Michigotchi</h1>
+      <div class="badges-estado">
+        <div class="badge-nivel" title="Ganás XP cuidando y jugando"><span>⭐ Nv. <span id="val-nivel">1</span> · <span id="titulo-nivel">Michi Bebé</span></span><div class="xp-barra-fondo"><div class="xp-barra-relleno" id="barra-xp"></div></div></div>
+        <div class="contador-monedas" title="Ganás monedas jugando"><span>🪙</span><span id="val-monedas">10</span></div>
+        <button type="button" id="btn-sonido" aria-label="Silenciar o activar sonido">🔊</button>
+      </div>
+    </div>
+    <div class="marco-pantalla"><div class="pantalla" id="pantalla">
+      <div class="hud-juego" id="hud-juego"><span>Puntos: <span id="puntos-juego">0</span></span><span id="pista-juego"></span></div>
+      <div class="suciedad-contenedor" id="suciedad-contenedor"><span class="mosca-volando mosca-1" id="mosca-1">🪰</span><span class="mosca-volando mosca-2" id="mosca-2">🪰</span><span class="caquita-piso">💩</span></div>
+      <div id="mascota" class="pet-gato" title="¡Tocame para acariciarme!"><span id="gato-emoji">🐈‍⬛</span><span id="accesorio-gato"></span></div>
+      <span id="animo">❤️</span>
+      <div class="menu-juegos" id="menu-juegos"><div class="menu-titulo">Elegí un minijuego:</div><div class="menu-opciones">
+        <button type="button" class="btn-opcion-juego" data-juego="atrapar"><span>🐟</span><span>Atrapar</span></button>
+        <button type="button" class="btn-opcion-juego" data-juego="saltar"><span>🦘</span><span>Saltar</span></button>
+        <button type="button" class="btn-opcion-juego" data-juego="memoria"><span>🧠</span><span>Memoria</span></button>
+        <button type="button" class="btn-opcion-juego" data-juego="raton"><span>🐭</span><span>Ratón</span></button>
+        <button type="button" class="btn-opcion-juego" data-juego="ppt"><span>✌️</span><span>PPT</span></button>
+        <button type="button" class="btn-opcion-juego" data-juego="volar"><span>🎈</span><span>Volar</span></button>
+      </div></div>
+      <div class="panel-tienda" id="panel-tienda"><div class="tienda-cabecera"><span>🛍️ Tienda</span><span>🪙 <span id="tienda-monedas">10</span></span></div><div class="tienda-lista" id="tienda-lista"></div></div>
+      <div class="panel-tienda" id="panel-mascotas"><div class="tienda-cabecera"><span>🐾 Mascotas</span><span>🪙 <span id="mascotas-monedas">10</span></span></div><div class="tienda-lista" id="mascotas-lista"></div></div>
+      <div class="panel-tienda" id="panel-guardado"><div class="tienda-cabecera"><span>💾 Guardado</span><span id="hora-guardado" style="font-size:.65rem;color:#1e8449">Auto ✔</span></div><div class="tienda-lista">
+        <div class="tienda-item"><div class="item-info"><span class="item-nombre">Guardar en navegador</span><span class="item-desc" id="desc-ultimo-guardado">Auto-guardado activo</span></div><button type="button" class="btn-comprar equipar" id="btn-guardar-ahora">💾 Guardar</button></div>
+        <div class="guardado-bloque"><span class="item-nombre">Código de respaldo</span><div class="guardado-fila"><input type="text" id="input-codigo-guardado" class="input-codigo-guardado" placeholder="Pegá un código acá..." autocomplete="off"><button type="button" class="btn-comprar" id="btn-exportar-codigo" title="Copiar">📤</button><button type="button" class="btn-comprar equipar" id="btn-importar-codigo" title="Cargar">📥</button></div></div>
+        <div class="tienda-item"><div class="item-info"><span class="item-nombre">Partida nueva</span><span class="item-desc">Borrar todo y volver al Nv. 1</span></div><button type="button" class="btn-comprar activo-eq" id="btn-borrar-partida">🗑️ Borrar</button></div>
+      </div></div>
+      <div class="panel-nombrar" id="panel-nombrar"><div class="nombrar-titulo" id="nombrar-titulo"></div><input type="text" id="input-nombre-mascota" class="input-nombre-mascota" maxlength="12" autocomplete="off"><div class="nombrar-botones"><button type="button" class="btn-guardar-nombre" id="btn-guardar-nombre">✅ Listo</button><button type="button" class="btn-omitir-nombre" id="btn-omitir-nombre">Omitir</button></div></div>
+      <div class="pads-memoria" id="pads-memoria"><div class="pad-mem" data-pad="0">🍎</div><div class="pad-mem" data-pad="1">🎾</div><div class="pad-mem" data-pad="2">💤</div></div>
+      <div class="grid-raton" id="grid-raton"></div>
+      <div class="ppt-vs" id="ppt-vs">VS</div><div class="ppt-rival" id="ppt-rival">❓</div>
+      <div class="ppt-opciones" id="ppt-opciones"><button type="button" class="btn-ppt" data-ppt="0">🪨 Piedra</button><button type="button" class="btn-ppt" data-ppt="1">📄 Papel</button><button type="button" class="btn-ppt" data-ppt="2">✂️ Tijera</button></div>
+      <div class="suelo-salto" id="suelo-salto"></div>
+    </div></div>
+    <section class="estadisticas">
+      <div class="stat-grupo"><label><span>Comida</span><span><span id="val-comida">100</span>%</span></label><div class="barra-fondo"><div class="barra-relleno" id="barra-comida"></div></div></div>
+      <div class="stat-grupo"><label><span>Energía</span><span><span id="val-energia">100</span>%</span></label><div class="barra-fondo"><div class="barra-relleno" id="barra-energia"></div></div></div>
+      <div class="stat-grupo"><label><span>Alegría</span><span><span id="val-alegria">100</span>%</span></label><div class="barra-fondo"><div class="barra-relleno" id="barra-alegria"></div></div></div>
+      <div class="stat-grupo"><label><span>Higiene</span><span><span id="val-higiene">100</span>%</span></label><div class="barra-fondo"><div class="barra-relleno" id="barra-higiene"></div></div></div>
+    </section>
+    <section class="botones">
+      <button type="button" id="btn-alimentar">🍎 Alimentar</button>
+      <button type="button" id="btn-jugar">🎾 Jugar</button>
+      <button type="button" id="btn-baniar">🧼 Bañar</button>
+      <button type="button" id="btn-dormir">💤 Dormir</button>
+    </section>
+    <div class="botones-extra">
+      <button type="button" id="btn-minijuego">🎮 Juegos</button>
+      <button type="button" id="btn-tienda">🛍️ Tienda</button>
+      <button type="button" id="btn-mascotas">🐾 Mascotas</button>
+      <button type="button" id="btn-guardado">💾 Guardado</button>
+      <button type="button" id="btn-reiniciar">💖 Curar</button>
+    </div>
+  </main>
+
+  <script>
+    const KEY='michigotchi_progreso',INIT=['gato','perro','conejo'],$=id=>document.getElementById(id);
+    const PETS=[['gato','🐈‍⬛','Michi','Clásico gatito negro',0,'pet-gato'],['perro','🐶','Perrito','Fiel compañero juguetón',0,'pet-cara'],['conejo','🐰','Conejito','Saltarín y súper tierno',0,'pet-cara'],['zorro','🦊','Zorrito','Astuto explorador del bosque',20,'pet-cara'],['panda','🐼','Pandita','Amante del bambú y las siestas',35,'pet-cara'],['dragon','🐲','Dragoncito','Mascota mítica legendaria',50,'pet-cara']].map(([id,emoji,nombre,desc,precio,forma])=>({id,emoji,nombre,desc,precio,forma}));
+    const SHOP=[['sushi','🍣','Sushi Salmón','+35% Comida, +10% Alegría, +15 XP',10,'consumible'],['leche','🥛','Leche Tibia','+40% Energía, +10% Comida, +15 XP',12,'consumible'],['monio','🎀','Moñito Rosa','Accesorio coqueto para tu mascota',18,'accesorio','acc-monio'],['noche','🌙','Pantalla Noche','Cielo estrellado en la pantalla',24,'fondo'],['lentes','🕶️','Lentes de Sol','Toda la facha para pasear',30,'accesorio','acc-lentes'],['corona','👑','Corona Real','Para el rey o reina de la casa',45,'accesorio','acc-corona']].map(([id,emoji,nombre,desc,precio,tipo,cls])=>({id,emoji,nombre,desc,precio,tipo,cls}));
+    const SFX_MAP={comer:[[523,.12],[659,.16,'triangle',.1]],jugar:[[587,.1,'square',0,.07],[784,.1,'square',.09,.07],[1046,.18,'square',.18,.07]],baniar:[[587,.09,'sine'],[784,.09,'sine',.07],[1046,.11,'sine',.14],[1319,.16,'sine',.21]],dormir:[[523,.24,'sine',0,.15],[440,.24,'sine',.2,.15],[349,.38,'sine',.4,.15]],despertar:[[440,.12,'triangle',0,.13],[659,.18,'triangle',.1,.13]],mimo:[[659,.12,'sine',0,.12],[880,.18,'sine',.08,.12]],compra:[[988,.09,'triangle',0,.15],[1319,.22,'triangle',.08,.15]],nivel:[[523,.11,'triangle',0,.16],[659,.11,'triangle',.09,.16],[784,.11,'triangle',.18,.16],[1046,.28,'triangle',.27,.18]],negar:[[220,.14,'sawtooth',0,.07],[185,.18,'sawtooth',.12,.07]],punto:[[784,.08,'triangle',0,.12]],punto2:[[784,.08,'triangle',0,.12],[1046,.12,'triangle',.07,.12]],salto:[[440,.08,'square',0,.07],[660,.11,'square',.06,.07]],pad0:[[523,.22,'triangle',0,.15]],pad1:[[659,.22,'triangle',0,.15]],pad2:[[784,.22,'triangle',0,.15]]};
+    const PANELS={juegos:['menu-juegos','btn-minijuego','🎮 Juegos'],tienda:['panel-tienda','btn-tienda','🛍️ Tienda'],mascotas:['panel-mascotas','btn-mascotas','🐾 Mascotas'],guardado:['panel-guardado','btn-guardado','💾 Guardado'],nombrar:['panel-nombrar']};
+    const clamp=v=>Math.min(100,Math.max(0,Math.round(v))),num=(v,d=0,m=0)=>typeof v==='number'?Math.max(m,Math.floor(v)):d;
+    const anchoP=()=>$('pantalla').clientWidth||240,altoP=()=>$('pantalla').clientHeight||166,vib=ms=>{try{if(!S.silencio)navigator.vibrate?.(ms)}catch{}};
+    const base=()=>({comida:100,energia:100,alegria:100,higiene:100,monedas:10,comprados:[],accesorioActivo:'',fondoNocheActivo:false,silencio:false,nivel:1,xp:0,mascotaActiva:'gato',mascotasDesbloqueadas:[...INIT],nombresMascotas:{},ultimoGuardado:''});
+    const norm=g=>!g||['comida','energia','alegria'].some(k=>typeof g[k]!=='number')?null:{comida:clamp(g.comida),energia:clamp(g.energia),alegria:clamp(g.alegria),higiene:typeof g.higiene==='number'?clamp(g.higiene):100,monedas:num(g.monedas,10),nivel:num(g.nivel,1,1),xp:num(g.xp),comprados:Array.isArray(g.comprados)?g.comprados:[],accesorioActivo:typeof g.accesorioActivo==='string'?g.accesorioActivo:'',fondoNocheActivo:!!g.fondoNocheActivo,silencio:!!g.silencio,mascotaActiva:typeof g.mascotaActiva==='string'?g.mascotaActiva:'gato',mascotasDesbloqueadas:Array.isArray(g.mascotasDesbloqueadas)?[...new Set([...INIT,...g.mascotasDesbloqueadas])]:[...INIT],nombresMascotas:g.nombresMascotas&&typeof g.nombresMascotas==='object'?g.nombresMascotas:{},ultimoGuardado:typeof g.ultimoGuardado==='string'?g.ultimoGuardado:''};
+
+    let S=(()=>{try{return norm(JSON.parse(localStorage.getItem(KEY)))||base()}catch{return base()}})();
+    let durmiendo=false,panel='',petNombrar=null,confBorrar=false,juego=null,puntos=0,rafId=null,gameTimer=null,holdId=null,arrastrando=false,audioCtx=null;
+    let gatoX=95,gatoY=0,velY=0,spawnT=0,iniT=0,objs=[],secMem=[],pasoMem=0,bloqMem=true,tokMem=0,bloqPpt=false;
+    const pads=document.querySelectorAll('.pad-mem'),stopHold=()=>{clearInterval(holdId);holdId=null};
+
+    const guardar=()=>{S.ultimoGuardado=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}$('hora-guardado').textContent=S.ultimoGuardado;$('desc-ultimo-guardado').textContent=`Guardado a las ${S.ultimoGuardado}`};
+    window.addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){stopHold();guardar()}});
+
+    const unlock=()=>{try{audioCtx??=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}catch{}};
+    document.addEventListener('pointerdown',unlock,{once:true,passive:true});
+    const sfx=k=>{if(S.silencio)return;try{unlock();SFX_MAP[k].forEach(([f,d,t='triangle',r=0,v=.14])=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t;o.frequency.setValueAtTime(f,audioCtx.currentTime+r);g.gain.setValueAtTime(v,audioCtx.currentTime+r);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+r+d);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+r);o.stop(audioCtx.currentTime+r+d)})}catch{}};
+    $('btn-sonido').onclick=()=>{S.silencio=!S.silencio;$('btn-sonido').textContent=S.silencio?'🔇':'🔊';if(!S.silencio){sfx('mimo');vib(15)}guardar()};
+
+    const petActual=()=>PETS.find(m=>m.id===S.mascotaActiva)||PETS[0];
+    const nombrePet=id=>{const p=PETS.find(m=>m.id===id)||PETS[0];return(S.nombresMascotas[p.id]||'').trim()||p.nombre};
+    const tituloNivel=nv=>`${nombrePet(S.mascotaActiva)} ${nv>=12?'Rey':nv>=8?'Maestro':nv>=5?'Aventurero':nv>=3?'Curioso':'Bebé'}`;
+    const aviso=(txt,up=false)=>{$('pantalla').querySelector('.cartel-fin')?.remove();const d=document.createElement('div');d.className='cartel-fin'+(up?' nivel-up':'');d.innerHTML=txt;$('pantalla').appendChild(d);setTimeout(()=>d.remove(),up?2100:1300)};
+    const flotar=(emoji,x=null,y=56)=>{const el=document.createElement('span'),w=anchoP();el.className='corazon-mimo';el.textContent=emoji;el.style.left=(x??w*(.32+Math.random()*.35))+'px';el.style.top=y+'px';$('pantalla').appendChild(el);setTimeout(()=>el.remove(),950)};
+    const ganarXP=(c,show=true)=>{S.xp+=c;let up=false;while(S.xp>=S.nivel*40){S.xp-=S.nivel*40;S.nivel++;S.monedas+=10;up=true}if(up){sfx('nivel');vib([30,40,45]);flotar('⭐');if(show)aviso(`🎉 ¡Nivel ${S.nivel}: ${tituloNivel(S.nivel)}! (+10 🪙)`,true)}return up};
+    const animar=()=>{if(juego||panel||durmiendo)return;$('mascota').style.transform='scale(1.15)';setTimeout(()=>{if(!juego&&!panel&&!durmiendo)$('mascota').style.transform='scale(1)'},200)};
+    const negar=msg=>{const m=$('mascota');vib([25,30,25]);sfx('negar');m.style.transform='rotate(-12deg)';setTimeout(()=>m.style.transform='rotate(12deg)',100);setTimeout(()=>m.style.transform='rotate(0)',200);if(msg)aviso(msg)};
+
+    function actualizarApariencia(){
+      const p=petActual(),m=$('mascota'),acc=SHOP.find(a=>a.id===S.accesorioActivo),normal=!juego&&!panel;
+      $('gato-emoji').textContent=p.emoji;m.style.display=juego==='raton'?'none':'';
+      m.className=[p.forma,juego?'en-'+juego:panel==='juegos'?'en-menu':'',durmiendo?'durmiendo-gato':''].filter(Boolean).join(' ');
+      $('accesorio-gato').textContent=acc?acc.emoji:'';$('accesorio-gato').className=acc?acc.cls:'';
+      $('pantalla').classList.toggle('fondo-noche',S.fondoNocheActivo);
+      $('suciedad-contenedor').classList.toggle('visible',normal&&S.higiene<=55);
+      ['mosca-1','mosca-2'].forEach(id=>$(id).classList.toggle('activa',normal&&S.higiene<=40));
+    }
+    function render(){
+      ['comida','energia','alegria','higiene'].forEach(k=>{$('barra-'+k).style.width=S[k]+'%';$('val-'+k).textContent=S[k]});
+      $('btn-sonido').textContent=S.silencio?'🔇':'🔊';
+      ['val-monedas','tienda-monedas','mascotas-monedas'].forEach(id=>$(id).textContent=S.monedas);
+      $('val-nivel').textContent=S.nivel;$('titulo-nivel').textContent=tituloNivel(S.nivel);
+      $('barra-xp').style.width=Math.min(100,Math.round(S.xp/(S.nivel*40)*100))+'%';
+      $('animo').textContent=durmiendo?'💤':S.higiene<=40?'🪰':(S.comida<30||S.alegria<30)?'💧':S.energia<30?'💤':(S.comida>80&&S.energia>80&&S.alegria>80&&S.higiene>80)?'❤️':'🐾';
+      actualizarApariencia();guardar();
+    }
+    function despertar(xp=false){
+      if(!durmiendo)return;durmiendo=false;$('pantalla').classList.remove('durmiendo');$('mascota').style.transform='scale(1)';
+      $('btn-dormir').textContent='💤 Dormir';$('btn-dormir').classList.remove('luz-apagada');
+      if(xp){if(!ganarXP(8)){sfx('despertar');aviso('☀️ ¡Buen descanso! +8 XP')}}else sfx('despertar');render();
+    }
+    function setPanel(n){
+      if(durmiendo)despertar(false);panel=n;
+      $('pantalla').classList.toggle('scroll-ok',['tienda','mascotas','guardado'].includes(n));
+      Object.entries(PANELS).forEach(([k,[el,btn,txt]])=>{$(el).classList.toggle('activo',k===n);if(btn)$(btn).textContent=k===n?'✖️ Cerrar':txt});
+      $('mascota').style.cssText='';$('animo').style.display=n==='juegos'?'none':'block';
+      if(n==='tienda')renderTienda();if(n==='mascotas')renderMascotas();
+      if(n==='guardado'){confBorrar=false;$('btn-borrar-partida').textContent='🗑️ Borrar'}
+      actualizarApariencia();
+    }
+
+    $('btn-guardar-ahora').onclick=()=>{guardar();sfx('compra');vib(15);$('btn-guardar-ahora').textContent='✅ ¡Listo!';setTimeout(()=>$('btn-guardar-ahora').textContent='💾 Guardar',1200)};
+    $('btn-exportar-codigo').onclick=()=>{try{guardar();const cod=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S)))),i=$('input-codigo-guardado');i.value=cod;i.focus();i.select();i.setSelectionRange?.(0,99999);sfx('compra');vib(15);navigator.clipboard?.writeText?navigator.clipboard.writeText(cod).then(()=>$('desc-ultimo-guardado').textContent='📋 ¡Código copiado!').catch(()=>$('desc-ultimo-guardado').textContent='📋 Seleccionado para copiar'):$('desc-ultimo-guardado').textContent='📋 Seleccionado para copiar'}catch{sfx('negar')}};
+    $('btn-importar-codigo').onclick=()=>{try{const v=norm(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($('input-codigo-guardado').value.trim()),c=>c.charCodeAt(0)))));if(!v)throw 0;S=v;$('input-codigo-guardado').value='';setPanel('');render();animar();flotar('✨');sfx('nivel');vib(25);aviso('📥 ¡Partida cargada!')}catch{sfx('negar');vib(30);$('desc-ultimo-guardado').textContent='❌ Código inválido'}};
+    $('btn-borrar-partida').onclick=()=>{if(!confBorrar){confBorrar=true;$('btn-borrar-partida').textContent='⚠️ ¿Seguro?';sfx('negar');vib(25);return}S=base();$('input-codigo-guardado').value='';setPanel('');render();animar();sfx('despertar');aviso('🆕 ¡Partida reiniciada!')};
+
+    const abrirNombrar=(id,nueva=true)=>{const p=PETS.find(m=>m.id===id);if(!p)return;petNombrar=id;$('nombrar-titulo').textContent=`${p.emoji} ${nueva?'¡Ponéle un nombre!':'Cambiar nombre:'}`;$('input-nombre-mascota').value=S.nombresMascotas[id]||'';$('input-nombre-mascota').placeholder='Ej: '+p.nombre;setPanel('nombrar');setTimeout(()=>{$('input-nombre-mascota').focus();$('input-nombre-mascota').select()},60)};
+    const cerrarNombrar=ok=>{const id=petNombrar;if(ok&&id){const v=$('input-nombre-mascota').value.trim().slice(0,12);v?S.nombresMascotas[id]=v:delete S.nombresMascotas[id]}petNombrar=null;setPanel('');render();if(id){animar();flotar('💕');if(ok){sfx('mimo');aviso(`✨ ¡Hola, ${nombrePet(id)}!`)}}};
+    $('btn-guardar-nombre').onclick=()=>cerrarNombrar(true);$('btn-omitir-nombre').onclick=()=>cerrarNombrar(false);
+    $('input-nombre-mascota').onkeydown=e=>{if(e.key==='Enter')cerrarNombrar(true);if(e.key==='Escape')cerrarNombrar(false)};
+
+    function renderMascotas(){
+      $('mascotas-lista').innerHTML=PETS.map(p=>{const ok=S.mascotasDesbloqueadas.includes(p.id),act=S.mascotaActiva===p.id,nom=nombrePet(p.id);return`<div class="tienda-item"><div class="item-info"><span class="item-nombre">${p.emoji} ${nom!==p.nombre?`${nom} (${p.nombre})`:p.nombre}</span><span class="item-desc">${p.desc}</span></div><div class="item-acciones">${ok?`<button type="button" class="btn-editar-nombre" data-ed="${p.id}">✏️</button>`:''}<button type="button" class="btn-comprar ${ok?(act?'activo-eq':'equipar'):''}" data-pet="${p.id}">${ok?(act?'Activa':'Elegir'):'🪙 '+p.precio}</button></div></div>`}).join('');
+      $('mascotas-lista').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{S.mascotaActiva=b.dataset.ed;abrirNombrar(b.dataset.ed,false)});
+      $('mascotas-lista').querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{const p=PETS.find(m=>m.id===b.dataset.pet);if(S.mascotasDesbloqueadas.includes(p.id)){S.mascotaActiva=p.id;setPanel('');render();animar();flotar('💕');sfx('mimo');vib(12);return}if(S.monedas<p.precio){vib(25);return sfx('negar')}S.monedas-=p.precio;S.mascotasDesbloqueadas.push(p.id);S.mascotaActiva=p.id;render();sfx('compra');vib(20);abrirNombrar(p.id,true)});
+    }
+    function renderTienda(){
+      $('tienda-lista').innerHTML=SHOP.map(it=>{const eq=it.tipo!=='consumible'&&S.comprados.includes(it.id),on=(it.tipo==='accesorio'&&S.accesorioActivo===it.id)||(it.tipo==='fondo'&&S.fondoNocheActivo);return`<div class="tienda-item"><div class="item-info"><span class="item-nombre">${it.emoji} ${it.nombre}</span><span class="item-desc">${it.desc}</span></div><button type="button" class="btn-comprar ${eq?(on?'activo-eq':'equipar'):''}" data-it="${it.id}">${eq?(on?'Sacar':'Poner'):'🪙 '+it.precio}</button></div>`}).join('');
+      $('tienda-lista').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{const it=SHOP.find(x=>x.id===b.dataset.it);if(it.tipo!=='consumible'&&S.comprados.includes(it.id)){if(it.tipo==='accesorio')S.accesorioActivo=S.accesorioActivo===it.id?'':it.id;else S.fondoNocheActivo=!S.fondoNocheActivo;sfx('mimo');vib(12);render();renderTienda();return}if(S.monedas<it.precio){vib(25);return sfx('negar')}S.monedas-=it.precio;vib(20);if(it.tipo==='consumible'){if(it.id==='sushi'){S.comida=clamp(S.comida+35);S.alegria=clamp(S.alegria+10)}else{S.energia=clamp(S.energia+40);S.comida=clamp(S.comida+10)}setPanel('');animar();flotar(it.emoji);if(!ganarXP(15))sfx('compra')}else{S.comprados.push(it.id);if(it.tipo==='accesorio')S.accesorioActivo=it.id;else S.fondoNocheActivo=true;sfx('compra');renderTienda()}render()});
+    }
+
+    const setBtns=(arr,extra='⏹️ Salir')=>{['alimentar','jugar','baniar','dormir'].forEach((k,i)=>$('btn-'+k).textContent=arr[i]);$('btn-minijuego').textContent=extra};
+    const addObj=(txt,css)=>{const el=document.createElement('span');el.className='objeto-juego';el.textContent=txt;Object.assign(el.style,css);$('pantalla').appendChild(el);return el};
+    const sumarPts=(n,doble)=>{puntos+=n;$('puntos-juego').textContent=puntos;sfx(doble?'punto2':'punto');vib(14)};
+    function initJuego(tipo,pista,btns){setPanel('');stopHold();juego=tipo;puntos=0;arrastrando=false;objs=[];S.comida=clamp(S.comida-5);S.energia=clamp(S.energia-5);render();$('animo').style.display='none';$('hud-juego').classList.add('activo');$('puntos-juego').textContent='0';$('pista-juego').textContent=pista;setBtns(btns);sfx('jugar');vib(15);actualizarApariencia()}
+    function finJuego(err=null){
+      if(!juego)return;stopHold();juego=null;arrastrando=false;cancelAnimationFrame(rafId);clearTimeout(gameTimer);tokMem++;
+      objs.forEach(o=>o.el.remove());objs=[];
+      ['hud-juego','pads-memoria','grid-raton','ppt-vs','ppt-rival','ppt-opciones','suelo-salto'].forEach(id=>$(id).classList.remove('activo','agua'));
+      pads.forEach(p=>p.classList.remove('iluminado'));setBtns(['🍎 Alimentar','🎾 Jugar','🧼 Bañar','💤 Dormir'],'🎮 Juegos');
+      $('mascota').style.cssText='';$('animo').style.display='block';
+      const bAleg=Math.min(40,8+puntos*2),mon=puntos*2,xpG=10+puntos*3;S.alegria=clamp(S.alegria+bAleg);S.monedas+=mon;
+      const up=ganarXP(xpG,false);render();if(!up){sfx(err?'negar':'compra');vib(err?[35,30,35]:20)}
+      aviso(`<span>${up?`🎉 ¡Subiste a Nivel ${S.nivel}! (+10 🪙)`:(err||'✨ ¡Buen juego!')}</span><span>+${bAleg}% Alegría · +${mon} 🪙 · +${xpG} XP</span>`,up);
+    }
+
+    const moverGato=nx=>{gatoX=Math.max(0,Math.min(Math.max(0,anchoP()-($('mascota').offsetWidth||40)),nx));$('mascota').style.left=gatoX+'px'};
+    const saltar=()=>{if(juego==='saltar'&&gatoY<=1){velY=7.1;sfx('salto');vib(12)}};
+    const impulsar=()=>{if(juego==='volar'){velY=-3.35;sfx('salto');vib(10)}};
+    const luzPad=(i,d=340)=>{pads[i]?.classList.add('iluminado');sfx('pad'+i);setTimeout(()=>pads[i]?.classList.remove('iluminado'),d)};
+    const tocarPad=i=>{if(juego!=='memoria'||bloqMem)return;luzPad(i,220);vib(12);if(i!==secMem[pasoMem])return finJuego('🧠 ¡Secuencia incorrecta!');if(++pasoMem>=secMem.length){bloqMem=true;puntos+=3;$('puntos-juego').textContent=puntos;$('pista-juego').textContent='¡Genial!';setTimeout(rondaMem,700)}};
+    const rondaMem=()=>{if(juego!=='memoria')return;bloqMem=true;pasoMem=0;$('pista-juego').textContent='Mirá...';secMem.push(Math.floor(Math.random()*3));const tk=++tokMem;secMem.forEach((p,i)=>setTimeout(()=>{if(juego!=='memoria'||tk!==tokMem)return;luzPad(p,320);$('mascota').style.transform='scale(1.12)';setTimeout(()=>{if(juego==='memoria')$('mascota').style.transform='scale(1)'},160)},550+i*520));setTimeout(()=>{if(juego==='memoria'&&tk===tokMem){bloqMem=false;$('pista-juego').textContent='¡Tu turno!'}},550+secMem.length*520)};
+    const jugarPpt=el=>{if(juego!=='ppt'||bloqPpt)return;bloqPpt=true;vib(12);const ic=['🪨','📄','✂️'],r=Math.floor(Math.random()*3);$('ppt-rival').textContent=ic[r];$('mascota').style.transform='scale(1.15)';setTimeout(()=>{if(juego==='ppt')$('mascota').style.transform='scale(1)'},180);if(el===r){$('pista-juego').textContent='¡Empate!';sfx('pad1')}else if((el+2)%3===r){sumarPts(2,true);$('pista-juego').textContent='¡Ganaste!'}else{gameTimer=setTimeout(()=>finJuego(`${ic[r]} ¡Te ganó tu mascota!`),520);return}gameTimer=setTimeout(()=>{if(juego!=='ppt')return;$('ppt-rival').textContent='❓';$('pista-juego').textContent='¡Elegí!';bloqPpt=false},720)};
+
+    const JUEGOS={
+      atrapar(){
+        initJuego('atrapar','Esquivá 🪨',['⬅️ Izq','➡️ Der','🐾 Centro','✖️ Salir']);iniT=performance.now();spawnT=iniT-500;moverGato((anchoP()-40)/2);
+        const loop=t=>{if(juego!=='atrapar')return;const w=anchoP(),h=altoP();
+          if(t-spawnT>Math.max(480,820-puntos*18)){spawnT=t;const r=Math.random(),tipo=t-iniT>1500&&r>.78?'piedra':r>.56?'lana':'pez',x=6+Math.random()*Math.max(20,w-34);objs.push({el:addObj(tipo==='piedra'?'🪨':tipo==='lana'?'🧶':'🐟',{left:x+'px',top:'-22px'}),x,y:-22,v:1.6+Math.min(1.7,puntos*.08),tipo})}
+          const gDer=gatoX+($('mascota').offsetWidth||40)-4;
+          for(let i=objs.length-1;i>=0;i--){const o=objs[i];o.y+=o.v;o.el.style.top=o.y+'px';if(o.y+22>=h-42&&o.y<=h&&o.x+22>=gatoX+4&&o.x+2<=gDer){o.el.remove();objs.splice(i,1);if(o.tipo==='piedra')return finJuego('💥 ¡Uy, una piedra!');sumarPts(o.tipo==='lana'?2:1,o.tipo==='lana')}else if(o.y>h+10){o.el.remove();objs.splice(i,1)}}
+          rafId=requestAnimationFrame(loop)};rafId=requestAnimationFrame(loop);
+      },
+      saltar(){
+        initJuego('saltar','Saltá 🌵',['🦘 Saltar','🦘 Saltar','🦘 Saltar','✖️ Salir']);gatoY=velY=0;iniT=performance.now();spawnT=iniT-400;$('suelo-salto').classList.add('activo');$('mascota').style.bottom='8px';
+        const loop=t=>{if(juego!=='saltar')return;if(gatoY>0||velY>0){gatoY+=velY;velY-=.35;if(gatoY<=0)gatoY=velY=0;$('mascota').style.bottom=(8+gatoY)+'px'}
+          if(t-spawnT>Math.max(850,1350-puntos*25)){spawnT=t;const w=anchoP(),est=t-iniT<1200||Math.random()<.35,bot=est?42+Math.floor(Math.random()*Math.max(20,altoP()-102)):8;objs.push({el:addObj(est?'⭐':'🌵',{left:w+'px',bottom:bot+'px'}),x:w,bot,v:2.5+Math.min(1.9,puntos*.08),est,ok:false})}
+          for(let i=objs.length-1;i>=0;i--){const o=objs[i];o.x-=o.v;o.el.style.left=o.x+'px';if(o.x+19>=26&&o.x+3<=52&&o.bot+19>=8+gatoY&&o.bot<=38+gatoY){if(!o.est)return finJuego('🌵 ¡Pinchaste un cactus!');o.el.remove();objs.splice(i,1);sumarPts(2,true);continue}if(!o.est&&!o.ok&&o.x+19<26){o.ok=true;sumarPts(1,false)}if(o.x<-30){o.el.remove();objs.splice(i,1)}}
+          rafId=requestAnimationFrame(loop)};rafId=requestAnimationFrame(loop);
+      },
+      memoria(){initJuego('memoria','Mirá...',['🍎 Rojo','🎾 Verde','💤 Azul','✖️ Salir']);secMem=[];$('pads-memoria').classList.add('activo');rondaMem()},
+      raton(){
+        initJuego('raton','Evitá 💣',['🐭 Tocar','🐭 Tocar','🐭 Tocar','✖️ Salir']);const grid=$('grid-raton');grid.classList.add('activo');grid.innerHTML=Array(6).fill('<div class="hoyo-raton" data-tipo="">🕳️</div>').join('');const hoyos=[...grid.children];
+        hoyos.forEach(h=>h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();const t=h.dataset.tipo;if(juego!=='raton'||!t)return;h.dataset.tipo='';h.textContent='🕳️';if(t==='bomba')return finJuego('💣 ¡Tocaste una bomba!');sumarPts(t==='queso'?2:1,t==='queso')});
+        const turno=()=>{if(juego!=='raton')return;hoyos.forEach(h=>{h.dataset.tipo='';h.textContent='🕳️'});const r=Math.random(),t=r>.76?'bomba':r>.55?'queso':'raton',h=hoyos[Math.floor(Math.random()*6)];h.dataset.tipo=t;h.textContent=t==='bomba'?'💣':t==='queso'?'🧀':'🐭';gameTimer=setTimeout(turno,Math.max(580,1080-puntos*22))};turno();
+      },
+      ppt(){initJuego('ppt','¡Elegí!',['🪨 Piedra','📄 Papel','✂️ Tijera','✖️ Salir']);bloqPpt=false;['ppt-vs','ppt-rival','ppt-opciones'].forEach(id=>$(id).classList.add('activo'));$('ppt-rival').textContent='❓'},
+      volar(){
+        initJuego('volar','Evitá ⛈️',['🎈 Volar','🎈 Volar','🎈 Volar','✖️ Salir']);gatoY=Math.round(altoP()*.32);velY=-1.5;iniT=performance.now();spawnT=iniT-500;$('suelo-salto').classList.add('activo','agua');$('mascota').style.top=gatoY+'px';
+        const loop=t=>{if(juego!=='volar')return;const w=anchoP(),maxY=altoP()-40;velY+=.19;gatoY+=velY;if(gatoY<18){gatoY=18;velY=0}if(gatoY>maxY)return finJuego('🌊 ¡Caíste al agua!');$('mascota').style.top=gatoY+'px';
+          if(t-spawnT>Math.max(920,1420-puntos*24)){spawnT=t;const dona=t-iniT<1100||Math.random()<.35,top=22+Math.floor(Math.random()*Math.max(40,maxY-26));objs.push({el:addObj(dona?'🍩':'⛈️',{left:w+'px',top:top+'px'}),x:w,top,v:2.2+Math.min(1.7,puntos*.07),dona,ok:false})}
+          for(let i=objs.length-1;i>=0;i--){const o=objs[i];o.x-=o.v;o.el.style.left=o.x+'px';if(o.x+18>=26&&o.x+4<=50&&o.top+18>=gatoY+4&&o.top+4<=gatoY+26){if(!o.dona)return finJuego('⛈️ ¡Chocaste una nube!');o.el.remove();objs.splice(i,1);sumarPts(2,true);continue}if(!o.dona&&!o.ok&&o.x+18<26){o.ok=true;sumarPts(1,false)}if(o.x<-30){o.el.remove();objs.splice(i,1)}}
+          rafId=requestAnimationFrame(loop)};rafId=requestAnimationFrame(loop);
+      }
+    };
+
+    document.querySelectorAll('.btn-opcion-juego').forEach(b=>b.onclick=()=>JUEGOS[b.dataset.juego]());
+    pads.forEach(p=>p.onpointerdown=e=>{e.preventDefault();tocarPad(+p.dataset.pad)});
+    document.querySelectorAll('.btn-ppt').forEach(b=>b.onclick=()=>jugarPpt(+b.dataset.ppt));
+
+    const puntero=cx=>{if(juego==='atrapar')moverGato(cx-$('pantalla').getBoundingClientRect().left-($('mascota').offsetWidth||40)/2)};
+    $('pantalla').addEventListener('pointerdown',e=>{if(juego==='atrapar'){e.preventDefault();arrastrando=true;$('pantalla').setPointerCapture?.(e.pointerId);puntero(e.clientX)}else if(juego==='saltar'){e.preventDefault();saltar()}else if(juego==='volar'){e.preventDefault();impulsar()}});
+    $('pantalla').addEventListener('pointermove',e=>{if(juego==='atrapar'&&(arrastrando||e.pointerType==='mouse'))puntero(e.clientX)});
+    ['pointerup','pointercancel'].forEach(ev=>$('pantalla').addEventListener(ev,()=>arrastrando=false));
+    [['btn-alimentar',-10],['btn-jugar',10]].forEach(([id,dx])=>{$(id).addEventListener('pointerdown',e=>{if(juego!=='atrapar')return;e.preventDefault();moverGato(gatoX+dx*2);stopHold();holdId=setInterval(()=>juego==='atrapar'?moverGato(gatoX+dx):stopHold(),35)});['pointerup','pointercancel','pointerleave'].forEach(ev=>$(id).addEventListener(ev,stopHold))});
+    window.addEventListener('resize',()=>{if(juego==='atrapar')moverGato(gatoX)});
+    document.onkeydown=e=>{if(panel==='nombrar'||panel==='guardado')return;if(juego==='atrapar'){if(e.key==='ArrowLeft')moverGato(gatoX-24);if(e.key==='ArrowRight')moverGato(gatoX+24)}else if((juego==='saltar'||juego==='volar')&&(e.key===' '||e.key==='ArrowUp')){e.preventDefault();juego==='saltar'?saltar():impulsar()}};
+
+    const accionJuego=i=>juego==='atrapar'?(i===2&&moverGato((anchoP()-($('mascota').offsetWidth||40))/2)):juego==='saltar'?saltar():juego==='volar'?impulsar():juego==='memoria'?tocarPad(i):juego==='ppt'&&jugarPpt(i);
+    $('mascota').onclick=()=>{if(juego||panel||durmiendo)return;S.alegria=clamp(S.alegria+3);const u=ganarXP(2);render();animar();flotar('💕');if(!u){sfx('mimo');vib(12)}};
+    $('btn-alimentar').onclick=e=>{if(panel)setPanel('');if(durmiendo)despertar(false);if(juego)return juego==='atrapar'?(!e.detail&&moverGato(gatoX-30)):accionJuego(0);S.comida=clamp(S.comida+10);const u=ganarXP(6);render();animar();if(!u){sfx('comer');vib(12)}};
+    $('btn-jugar').onclick=e=>{if(panel)setPanel('');if(durmiendo)despertar(false);if(juego)return juego==='atrapar'?(!e.detail&&moverGato(gatoX+30)):accionJuego(1);if(S.comida<10||S.energia<10)return negar(S.comida<10?'🍎 ¡Tengo hambre!':'💤 ¡Tengo sueño!');S.alegria=clamp(S.alegria+10);S.comida=clamp(S.comida-5);S.energia=clamp(S.energia-5);const u=ganarXP(8);render();animar();if(!u){sfx('jugar');vib(12)}};
+    $('btn-baniar').onclick=()=>{if(panel)setPanel('');if(durmiendo)despertar(false);if(juego)return accionJuego(2);S.higiene=clamp(S.higiene+25);const u=ganarXP(6);render();animar();const mw=Math.max(60,anchoP()-36),mh=Math.max(40,altoP()-48);for(let i=0;i<12;i++)setTimeout(()=>flotar('🫧',12+Math.random()*mw,26+Math.random()*mh),i*55);if(!u){sfx('baniar');vib(15)}};
+    $('btn-dormir').onclick=()=>{if(panel)setPanel('');if(juego)return finJuego();if(durmiendo)return despertar(true);if(S.energia>=100){sfx('mimo');return aviso('⚡ ¡Ya descansé al 100%!')}durmiendo=true;$('pantalla').classList.add('durmiendo');$('mascota').style.transform='';$('btn-dormir').textContent='💡 Prender luz';$('btn-dormir').classList.add('luz-apagada');sfx('dormir');vib(18);flotar('💤',anchoP()/2-10,44);render()};
+    $('btn-minijuego').onclick=()=>{if(juego)return finJuego();if(panel==='juegos')return setPanel('');if(S.comida<10||S.energia<10){if(durmiendo)despertar(false);return negar(S.comida<10?'🍎 ¡Necesito comer!':'💤 ¡Necesito dormir!')}setPanel('juegos');sfx('mimo');vib(10)};
+    ['tienda','mascotas','guardado'].forEach(k=>$('btn-'+k).onclick=()=>{if(juego)finJuego();setPanel(panel===k?'':k);sfx('mimo');vib(10)});
+    $('btn-reiniciar').onclick=()=>{if(juego)finJuego();if(panel)setPanel('');if(durmiendo)despertar(false);S.comida=S.energia=S.alegria=S.higiene=100;render();animar();sfx('mimo');vib(15)};
+
+    setInterval(()=>{if(document.hidden||juego||panel)return;if(durmiendo){S.energia=clamp(S.energia+6);S.comida=clamp(S.comida-1);S.alegria=clamp(S.alegria-1);flotar('💤',anchoP()/2-10,44);if(S.energia>=100)return despertar(true)}else ['comida','energia','alegria','higiene'].forEach(k=>S[k]=clamp(S[k]-2));render()},2000);
+    render();
+  </script>
+</body>
+</html>
